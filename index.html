@@ -244,7 +244,7 @@ function renderContent(){
   const asset = DATA.assets.find(a => a.name === current);
   const mb = asset.market_bias;
   const pos = asset.positioning;
-  const div = asset.divergence;
+  const div = asset.divergences?.classic || {};
 
   const gaugePos = Math.max(0, Math.min(100, ((asset.composite_score + 100) / 200) * 100));
   const cclass = concordanceClass(asset.concordance_flag);
