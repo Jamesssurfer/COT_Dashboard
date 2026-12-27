@@ -206,9 +206,24 @@ function renderContent(){
     const block = document.createElement('div');
     block.className = 'chart-block';
     const t = trendFor(cat.history);
-    block.innerHTML = `<div class="chart-head"><span class="chart-title">${cat.label} Net Positions</span><span class="trend ${t.dir}">${t.text}</span></div><canvas></canvas>`;
+    let riskBadge = '';
+    if (cat.role === 'speculative' && asset.positioning?.pct_1yr != null) {
+      const pct = asset.positioning.pct_1yr;
+      if (pct >= 0.8) {
+        riskBadge = `<div style="background:rgba(248,113,113,0.12);color:var(--short);font-family:var(--mono);font-size:11px;padding:6px 8px;border-radius:4px;margin:6px 0;text-align:center;">⚠️ Risk! Position Near Highs — Elevated Bearish Reversal Risk</div>`;
+    } else if (pct < 0.2) {
+        riskBadge = `<div style="background:rgba(94,200,216,0.12);color:var(--smart);font-family:var(--mono);font-size:11px;padding:6px 8px;border-radius:4px;margin:6px 0;text-align:center;">⚠️ Risk! Position Near Lows — Elevated Bullish Reversal Risk</div>`;
+  }
+}
+
+block.innerHTML = `<div class="chart-head"><span class="chart-title">${cat.label} Net Positions</span><span class="trend ${t.dir}">${t.text}</span></div>${riskBadge}<canvas></canvas>`;
     chartsEl.appendChild(block);
-    const hist = cat.history.slice().reverse();
+    const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+    const hist = cat.history
+      .filter(h => new Date(h.date) >= oneYearAgo)
+      .slice()
+      .reverse();
     const ctx = block.querySelector('canvas').getContext('2d');
     const color = cat.role==='speculative'?'#5EC8D8':cat.role==='commercial'?'#E8B04B':'#8B8FE8';
     charts.push(new Chart(ctx,{type:'line',data:{labels:hist.map(h=>h.date),datasets:[{data:hist.map(h=>h.net),borderColor:color,pointRadius:0,borderWidth:1.7,tension:0.12}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7C8790',maxTicksLimit:7,font:{size:9}},grid:{color:'#1A2027'}},y:{ticks:{color:'#7C8790',callback:v=>Number(v).toLocaleString(),font:{size:9}},grid:{color:'#1A2027'}}}}}));
