@@ -128,25 +128,30 @@ function renderDiv(title, div){
 }
 
 function renderHistory(categories){
-  if(!categories?.[0]?.history?.length) return '';
-  const years = [...new Set(categories[0].history.map(h => h.date.slice(0,4)))].sort().reverse();
+  if(!categories?.[0]?.history?.length) return '<div class="section-label">No history data</div>';
+
+  const allDates = categories[0].history.map(h => h.date);
+  const years = [...new Set(allDates.map(d => d.slice(0,4)))].sort().reverse();
   if(!selectedYear || !years.includes(selectedYear)) selectedYear = years[0];
 
-  const filtered = categories[0].history.filter(h => h.date.startsWith(selectedYear));
-  const rows = filtered.map(h => {
-    const vals = categories.map(c => fmtNum(c.history.find(x => x.date === h.date)?.net)).join('</td><td>');
-    return `<tr><td>${h.date}</td><td>${vals}</td></tr>`;
-  }).join('');
+  const rows = categories[0].history
+    .filter(h => h.date.startsWith(selectedYear))
+    .map(h => {
+      const vals = categories.map(c => {
+        const entry = c.history.find(x => x.date === h.date);
+        return fmtNum(entry ? entry.net : null);
+      }).join('</td><td>');
+      return `<tr><td>${h.date}</td><td>${vals}</td></tr>`;
+    }).join('');
 
   const heads = categories.map(c => `<th>${c.label}</th>`).join('');
 
   return `
-    <div class="section-label">Historical Data by Year</div>
+    <div class="section-label">Historical Data by Year (${years.length} years)</div>
     <div class="history-controls">
-      <select onchange="selectedYear=this.value; renderContent();">
-        ${years.map(y => `<option value="${y}" ${y === selectedYear ? 'selected' : ''}>${y}</option>`).join('')}
+      <select onchange="selectedYear=this.value;renderContent();">
+        ${years.map(y => `<option value="${y}" ${y===selectedYear?'selected':''}>${y}</option>`).join('')}
       </select>
-      <span style="margin-left:10px;font-size:11px;color:var(--muted);">${years.length} years available</span>
     </div>
     <table class="history-table">
       <thead><tr><th>Date</th>${heads}</tr></thead>
