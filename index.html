@@ -297,7 +297,7 @@ function renderOverall(el){
         <span class="member-score">${m.composite_score != null ? (m.composite_score > 0 ? '+' : '') + m.composite_score.toFixed(1) : '—'}</span>
         <span class="member-pos" title="${m.positioning_label || ''}">${m.positioning_label || ''}</span>
       `;
-      `;
+    
       row.onclick = () => { 
         current = m.name; 
         renderPicker(); 
