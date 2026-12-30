@@ -157,7 +157,7 @@ function renderDiv(title, div){
   const left = isRetail ? 'Retail' : 'Dumb (Speculators)';
   const right = title.indexOf('vs Spec') !== -1 ? 'Speculators' : (title.indexOf('vs Commercial') !== -1 ? 'Commercials' : 'Smart (Commercials)');
   const lPct = isRetail ? div.retail_pct_1yr : div.dumb_pct_1yr;
-  const rPct = title.indexOf('vs Spec') !== -1 ? div.spec_pct_1yr : (title.indexOf('vs Commercial') !== -1 ? div.commercial_pct_1yr : div.smart_pct_1yr);
+  const rPct = title.indexOf('vs Spec') !== -1 ? div.spec_pct_1yr : (div.smart_pct_1yr != null ? div.smart_pct_1yr : div.commercial_pct_1yr);
   return '<div class="section-label">' + title + '</div><div class="divergence-block">'
     + '<div class="div-row"><span class="lbl">' + left + '</span><div class="div-track"><div class="div-fill dumb" style="width:' + ((lPct||0)*100) + '%"></div></div><span class="div-val">' + fmtPct(lPct) + '</span></div>'
     + '<div class="div-row"><span class="lbl">' + right + '</span><div class="div-track"><div class="div-fill smart" style="width:' + ((rPct||0)*100) + '%"></div></div><span class="div-val">' + fmtPct(rPct) + '</span></div>'
