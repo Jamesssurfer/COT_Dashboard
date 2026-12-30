@@ -126,35 +126,50 @@ function renderDiv(title, div){
 }
 
 function renderHistory(categories){
-  if(!categories?.[0]?.history?.length) return '<div class="section-label">No history data</div>';
+  if(!categories?.[0]?.history?.length) return '';
 
-  const allDates = categories[0].history.map(h => h.date);
-  const years = [...new Set(allDates.map(d => d.slice(0,4)))].sort().reverse();
+  const years = [...new Set(categories[0].history.map(h => h.date.slice(0,4)))].sort().reverse();
   if(!selectedYear || !years.includes(selectedYear)) selectedYear = years[0];
 
-  const rows = categories[0].history
-    .filter(h => h.date.startsWith(selectedYear))
-    .map(h => {
-      const vals = categories.map(c => {
-        const entry = c.history.find(x => x.date === h.date);
-        return fmtNum(entry ? entry.net : null);
-      }).join('</td><td>');
-      return `<tr><td>${h.date}</td><td>${vals}</td></tr>`;
-    }).join('');
+  const filtered = categories[0].history.filter(h => h.date.startsWith(selectedYear));
 
-  const heads = categories.map(c => `<th>${c.label}</th>`).join('');
+  // Build header
+  let heads = '<th>Date</th>';
+  categories.forEach(c => {
+    heads += `<th colspan="5">${c.label}</th>`;
+  });
+  heads += '</tr><tr><th></th>';
+  categories.forEach(() => {
+    heads += '<th>Long</th><th>Short</th><th>Spread</th><th>Net</th><th>Traders</th>';
+  });
+
+  // Build rows
+  const rows = filtered.map(h => {
+    let cells = `<td>${h.date}</td>`;
+    categories.forEach(c => {
+      const entry = c.history.find(x => x.date === h.date) || {};
+      cells += `<td>${fmtNum(entry.long)}</td>`;
+      cells += `<td>${fmtNum(entry.short)}</td>`;
+      cells += `<td>${fmtNum(entry.spread)}</td>`;
+      cells += `<td>${fmtNum(entry.net)}</td>`;
+      cells += `<td>${entry.tradersLong != null ? entry.tradersLong + '/' + (entry.tradersShort || 0) : '—'}</td>`;
+    });
+    return `<tr>${cells}</tr>`;
+  }).join('');
 
   return `
     <div class="section-label">Historical Data by Year (${years.length} years)</div>
     <div class="history-controls">
-      <select onchange="selectedYear=this.value;renderContent();">
+      <select onchange="selectedYear=this.value; renderContent();">
         ${years.map(y => `<option value="${y}" ${y===selectedYear?'selected':''}>${y}</option>`).join('')}
       </select>
     </div>
-    <table class="history-table">
-      <thead><tr><th>Date</th>${heads}</tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
+    <div style="overflow-x:auto;">
+      <table class="history-table">
+        <thead><tr>${heads}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
   `;
 }
 
@@ -239,16 +254,9 @@ function renderOverall(el){
 
   el.innerHTML = `
     <div class="titlebar">Overall Analysis — Cross-Group Positioning</div>
-    <div style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:14px; margin-top:12px;">
-      <div id="group-cards"></div>
-      <div>
-        <div class="section-label">Latest Week Snapshot</div>
-        <div id="history-table-container"></div>
-      </div>
-    </div>
+    <div id="group-cards" style="margin-top:12px;"></div>
   `;
 
-  // ========== LEFT: Group cards with sliders ==========
   const cards = document.getElementById('group-cards');
   DATA.groups.forEach(g => {
     const gPos = g.avg_composite_score != null 
@@ -284,10 +292,12 @@ function renderOverall(el){
 
       row.innerHTML = `
         <span class="member-name">${m.name}${badge}</span>
-        <div class="member-track"><div class="member-fill ${biasClass(m.composite_score)}" style="left:${Math.min(pos,50)}%;width:${Math.abs(pos-50)}%;"></div></div>
-        <span class="member-score">${m.composite_score!=null?(m.composite_score>0?'+':'')+m.composite_score.toFixed(1):'—'}</span>
-        <span class="member-pos">${m.positioning_label||''}</span>
-        `;
+        <div class="member-track">
+          <div class="member-fill ${biasClass(m.composite_score)}" style="left:${Math.min(pos,50)}%;width:${Math.abs(pos-50)}%;"></div>
+        </div>
+        <span class="member-score">${m.composite_score != null ? (m.composite_score > 0 ? '+' : '') + m.composite_score.toFixed(1) : '—'}</span>
+        <span class="member-pos">${m.positioning_label || ''}</span>
+      `;
       row.onclick = () => { 
         current = m.name; 
         renderPicker(); 
@@ -298,28 +308,7 @@ function renderOverall(el){
     });
     cards.appendChild(card);
   });
-
-  // ========== RIGHT: Latest week snapshot table ==========
-  const histContainer = document.getElementById('history-table-container');
-  if (DATA.assets && DATA.assets.length) {
-    let rows = '';
-    DATA.assets.forEach(a => {
-      const spec = a.categories?.find(c => c.role === 'speculative');
-      const latest = spec?.history?.[0];
-      if (latest) {
-        const prev = spec.history[1]?.net || latest.net;
-        rows += `<tr><td>${a.name}</td><td>${fmtNum(latest.net)}</td><td>${fmtSigned(latest.net - prev)}</td></tr>`;
-      }
-    });
-    histContainer.innerHTML = `
-      <table class="history-table">
-        <thead><tr><th>Asset</th><th>Net</th><th>Change</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    `;
-  }
 }
-
 function renderPicker(){
   const el = document.getElementById('picker');
   el.innerHTML = '';
