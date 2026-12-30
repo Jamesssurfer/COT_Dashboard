@@ -59,21 +59,53 @@
   .group-title{font-size:14px;font-weight:700;}
   .group-avg{font-family:var(--mono);font-size:20px;font-weight:700;}
   .member-row{
-  display: grid;
-  grid-template-columns: 160px 1fr 48px 140px;
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 0;
+  padding: 5px 0;
   border-top: 1px solid var(--line);
   cursor: pointer;
   font-size: 12px;
-  }
-  .member-name{font-family:var(--mono);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .member-track{height:5px;background:#1E252C;border-radius:2px;position:relative;}
-  .member-fill{position:absolute;top:0;height:100%;border-radius:2px;}
-  .member-score{font-family:var(--mono);font-size:11.5px;text-align:right;}
-  .member-pos{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .div-badge{font-size:8.5px;padding:1px 4px;border-radius:3px;margin-left:4px;white-space:nowrap;}
+  white-space: nowrap;
+}
+.member-name{
+  font-family: var(--mono);
+  width: 150px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.member-track{
+  flex: 1;
+  height: 4px;
+  background: #1E252C;
+  border-radius: 2px;
+  position: relative;
+  min-width: 80px;
+}
+.member-fill{position:absolute;top:0;height:100%;border-radius:2px;}
+.member-score{
+  font-family: var(--mono);
+  width: 46px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.member-pos{
+  font-family: var(--mono);
+  width: 120px;
+  text-align: right;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.div-badge{
+  font-size: 8px;
+  padding: 1px 3px;
+  border-radius: 2px;
+  margin-left: 4px;
+}
   .div-badge.extreme{background:rgba(248,113,113,.25);color:var(--short);}
   .div-badge.significant{background:rgba(232,176,75,.25);color:var(--neutral);}
   .group-insight{margin-top:10px;padding:10px 12px;background:var(--panel-2);border-left:3px solid var(--dim);border-radius:0 6px 6px 0;font-size:12px;line-height:1.55;color:var(--text);}
@@ -139,29 +171,25 @@ function renderHistory(categories){
 
   const years = [...new Set(categories[0].history.map(h => h.date.slice(0,4)))].sort().reverse();
   if(!selectedYear || !years.includes(selectedYear)) selectedYear = years[0];
-
   const filtered = categories[0].history.filter(h => h.date.startsWith(selectedYear));
 
-  // Build header
+  // Header: Date + (Net + Long + Short + Spread + Traders + OI) per category
   let heads = '<th>Date</th>';
   categories.forEach(c => {
-    heads += `<th colspan="5">${c.label}</th>`;
-  });
-  heads += '</tr><tr><th></th>';
-  categories.forEach(() => {
-    heads += '<th>Long</th><th>Short</th><th>Spread</th><th>Net</th><th>Traders</th>';
+    heads += `<th>${c.label} Net</th><th>Long</th><th>Short</th><th>Spread</th><th>Traders</th><th>OI</th>`;
   });
 
-  // Build rows
   const rows = filtered.map(h => {
     let cells = `<td>${h.date}</td>`;
     categories.forEach(c => {
-      const entry = c.history.find(x => x.date === h.date) || {};
-      cells += `<td>${fmtNum(entry.long)}</td>`;
-      cells += `<td>${fmtNum(entry.short)}</td>`;
-      cells += `<td>${fmtNum(entry.spread)}</td>`;
-      cells += `<td>${fmtNum(entry.net)}</td>`;
-      cells += `<td>${entry.tradersLong != null ? entry.tradersLong + '/' + (entry.tradersShort || 0) : '—'}</td>`;
+      const e = c.history.find(x => x.date === h.date) || {};
+      const oi = e.netPctOI ? Math.round(Math.abs(e.net / e.netPctOI)) : '—';
+      cells += `<td>${fmtNum(e.net)}</td>`;
+      cells += `<td>${fmtNum(e.long)}</td>`;
+      cells += `<td>${fmtNum(e.short)}</td>`;
+      cells += `<td>${fmtNum(e.spread)}</td>`;
+      cells += `<td>${e.tradersLong != null ? e.tradersLong + '/' + (e.tradersShort||0) : '—'}</td>`;
+      cells += `<td>${oi}</td>`;
     });
     return `<tr>${cells}</tr>`;
   }).join('');
@@ -169,7 +197,7 @@ function renderHistory(categories){
   return `
     <div class="section-label">Historical Data by Year (${years.length} years)</div>
     <div class="history-controls">
-      <select onchange="selectedYear=this.value; renderContent();">
+      <select onchange="selectedYear=this.value;renderContent();">
         ${years.map(y => `<option value="${y}" ${y===selectedYear?'selected':''}>${y}</option>`).join('')}
       </select>
     </div>
