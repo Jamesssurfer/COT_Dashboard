@@ -10,13 +10,15 @@
   :root{--bg:#0A0D10;--panel:#12161B;--panel-2:#161B21;--line:#232A31;--text:#E7EAED;--muted:#8A94A0;--dim:#4B545C;--long:#4ADE80;--short:#F87171;--neutral:#E8B04B;--bar:#1E3A5F;--bar-text:#DCE6F2;--smart:#5EC8D8;--dumb:#E8B04B;--mono:'IBM Plex Mono',monospace;--sans:'Inter',system-ui,sans-serif;}
   *{box-sizing:border-box;} html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);}
   body{padding:16px 14px 50px;} .wrap{max-width:1380px;margin:0 auto;}
-  header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px;}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px;}
   h1{font-family:var(--mono);font-size:17px;letter-spacing:0.04em;text-transform:uppercase;margin:0;}
-  .asof{font-family:var(--mono);font-size:11.5px;color:var(--muted);} .asof b{color:var(--text);}
-  .picker{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
-  .pick-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
-  .pick-label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);width:88px;flex:0 0 88px;}
-  .pick-btn{font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;}
+  .sub{margin:6px 0 0;max-width:640px;color:var(--muted);font-size:12px;line-height:1.45;}
+  .asof{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right;} .asof b{color:var(--text);}
+  .picker{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .market-filter{height:40px;width:100%;max-width:280px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-family:var(--mono);font-size:13px;padding:0 12px;}
+  .market-filter::placeholder{color:var(--dim);}
+  .chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}
+  .pick-btn{flex:0 0 auto;height:40px;font-family:var(--mono);font-size:12px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;}
   .pick-btn.active{background:var(--bar);border-color:var(--bar);color:var(--bar-text);}
   .titlebar{background:var(--bar);color:var(--bar-text);font-family:var(--mono);font-weight:600;font-size:13.5px;text-align:center;padding:9px;border-radius:6px 6px 0 0;}
   .bias-box{background:var(--panel);border:1px solid var(--line);border-top:none;padding:14px 16px;font-size:13px;line-height:1.6;min-height:220px;}
@@ -50,52 +52,40 @@
   .chart-title{font-size:13px;font-weight:600;}
   .trend{font-family:var(--mono);font-size:11px;} .trend.up{color:var(--long);} .trend.down{color:var(--short);}
   canvas{height:220px !important;}
-  .history-controls{display:flex;gap:8px;align-items:center;margin:8px 0;}
-  .history-controls select,.history-controls button{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:5px 10px;border-radius:4px;font-family:var(--mono);font-size:12px;cursor:pointer;}
-  .history-table{width:max-content;min-width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;}
-  .history-table th,.history-table td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;}
+  .history-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;}
+  .history-controls select{height:40px;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:0 10px;border-radius:6px;font-family:var(--mono);font-size:12px;}
+  .history-note{color:var(--muted);font-size:12px;line-height:1.45;margin:0 0 10px;}
+  .history-foot{color:var(--dim);font-size:12px;margin:8px 0 0;}
+  .history-table{width:100%;min-width:720px;border-collapse:collapse;font-family:var(--mono);font-size:12px;}
+  .history-table th,.history-table td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;}
   .history-table th:first-child,.history-table td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:2;}
-  .history-table thead th{position:sticky;top:0;background:#161B21;z-index:1;color:var(--muted);}
+  .history-table thead th{position:sticky;top:0;background:var(--panel);z-index:1;color:var(--muted);font-weight:500;}
   .history-table thead th:first-child{z-index:3;}
-  .history-table .grp{text-align:center;color:var(--text);border-bottom:1px solid var(--line);background:#1A222B;}
   .history-table .pos{color:var(--long);} .history-table .neg{color:var(--short);}
   .group-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px;}
   .group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
   .group-title{font-size:14px;font-weight:700;}
   .group-avg{font-family:var(--mono);font-size:20px;font-weight:700;}
-  .member-row{
-    display:grid;
-    grid-template-columns:minmax(190px,250px) minmax(70px,1fr) 58px minmax(150px,210px) minmax(130px,190px);
-    align-items:center;
-    gap:10px;
-    padding:8px 2px;
-    border-top:1px solid var(--line);
-    cursor:pointer;
-    font-size:12px;
-  }
+  .member-row{display:grid;grid-template-columns:minmax(152px,200px) minmax(112px,1fr) 72px minmax(180px,230px) 168px;align-items:center;gap:6px 12px;width:100%;min-height:44px;padding:7px 2px;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;}
   .member-row:hover{background:rgba(30,58,95,.35);}
   .member-name{font-family:var(--mono);white-space:normal;line-height:1.25;}
   .member-track{height:6px;background:#1E252C;border-radius:3px;position:relative;min-width:0;}
   .member-track::before{content:"";position:absolute;left:50%;top:-2px;width:1px;height:10px;background:var(--dim);}
   .member-fill{position:absolute;top:0;height:100%;border-radius:3px;min-width:2px;}
-  .member-fill.pos,.group-avg.pos,.member-score.pos{background:var(--long);}
-  .member-fill.neg{background:var(--short);}
-  .member-fill.flat{background:var(--neutral);}
-  .group-avg.pos,.member-score.pos{background:none;color:var(--long);}
-  .group-avg.neg,.member-score.neg{color:var(--short);}
-  .group-avg.flat,.member-score.flat{color:var(--neutral);}
+  .member-fill.pos{background:var(--long);} .member-fill.neg{background:var(--short);} .member-fill.flat{background:var(--neutral);}
+  .group-avg.pos,.member-score.pos{color:var(--long);} .group-avg.neg,.member-score.neg{color:var(--short);} .group-avg.flat,.member-score.flat{color:var(--neutral);}
   .member-score{font-family:var(--mono);text-align:right;font-weight:600;}
-  .member-pos{font-size:12px;color:var(--text);white-space:normal;overflow:visible;text-overflow:clip;}
-  .div-badge{font-family:var(--mono);font-size:11px;line-height:1.2;padding:4px 7px;border-radius:999px;white-space:normal;overflow:visible;text-overflow:clip;justify-self:start;}
+  .member-pos{font-size:12px;color:var(--text);white-space:normal;}
+  .div-badge{font-family:var(--mono);font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;white-space:normal;justify-self:start;}
   .div-badge.extreme{background:rgba(248,113,113,.25);color:var(--short);}
   .div-badge.significant{background:rgba(232,176,75,.25);color:var(--neutral);}
   .div-badge.moderate{background:rgba(94,200,216,.18);color:var(--smart);}
   .div-badge.none{background:transparent;color:var(--dim);padding-left:0;}
   @media (max-width:980px){
+    header{flex-direction:column;align-items:flex-start;} .asof{text-align:left;}
     .member-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name score" "track track" "pos pos" "badge badge";gap:6px 10px;}
     .member-name{grid-area:name;} .member-score{grid-area:score;} .member-track{grid-area:track;}
-    .member-pos{grid-area:pos;white-space:normal;} .div-badge{grid-area:badge;}
-    .pick-label{width:100%;flex-basis:100%;}
+    .member-pos{grid-area:pos;} .div-badge{grid-area:badge;}
   }
   .group-insight{margin-top:10px;padding:10px 12px;background:var(--panel-2);border-left:3px solid var(--dim);border-radius:0 6px 6px 0;font-size:12px;line-height:1.55;color:var(--text);}
   footer{margin-top:24px;color:var(--dim);font-size:10.5px;font-family:var(--mono);text-align:center;}
@@ -104,26 +94,33 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>COT Market Bias Dashboard</h1>
+    <div>
+      <h1>COT Market Bias</h1>
+      <p class="sub">Speculative net as a percent of open interest, ranked on calendar 1-year, 3-year and 10-year windows. Composite leans on the 1-year window.</p>
+    </div>
     <div class="asof">Data as of <b id="asof">—</b> · Updated <span id="generated">—</span></div>
   </header>
-  <div class="picker" id="picker"></div>
+  <div class="picker">
+    <input id="market-filter" class="market-filter" placeholder="Filter markets" />
+    <div class="chip-row" id="group-chips"></div>
+    <div class="chip-row" id="asset-chips"></div>
+  </div>
   <div id="content"></div>
-  <footer>Generated from CFTC Socrata API via Level C — not investment advice.</footer>
+  <footer>CFTC public reporting, futures and options combined. Not investment advice.</footer>
 </div>
 <script>
 const DATA_URL = 'market_bias.json';
-let DATA = null, current = 'Overall Analysis', charts = [], selectedYear = null;
+let DATA = null, current = 'Overall Analysis', charts = [], selectedYear = null, selectedCategory = null, filterQuery = '', filterGroup = 'All';
 
-const NAV_GROUPS = [
-  ['Metals', ['Gold', 'Silver', 'Copper', 'Platinum', 'Palladium']],
-  ['Inflation', ['Crude Oil ( NYMEX )', 'Brent Oil ( ICE EU )', 'Natural Gas', 'Gasoline', 'Heating Oil', 'Crude Oil, Light Sweet', 'Brent Oil ( Last Day )']],
-  ['Risk', ['E Mini S&P 500', 'S&P 500 Consol', 'VIX', 'E Mini Nasdaq']],
-  ['Rates & DXY', ['DXY', 'Fed Fund Rate', 'Yen', 'Euro', '2Y T-Bill', '5Y T-Bill', '10Y T-Bill', '10Y Ultra', '30Y T-Bill', '30Y Ultra']],
-  ['Indexes', ['Dow Jones', 'E Mini Russell', 'Micro E Mini S&P 500', 'Micro E Mini Nasdaq']],
-  ['Forex', ['British Pound', 'Australian Dollar', 'New Zealand Dollar', 'Canadian Dollar', 'Swiss Franc', 'Mexican Peso']],
-  ['Agriculture', ['Corn', 'Wheat', 'Soybeans', 'Lean Hogs', 'Live Cattle']]
-];
+const GROUPS = {
+  Metals: ['Gold', 'Silver', 'Copper', 'Platinum', 'Palladium'],
+  Inflation: ['Crude Oil ( NYMEX )', 'Brent Oil ( ICE EU )', 'Natural Gas', 'Gasoline', 'Heating Oil', 'Crude Oil, Light Sweet', 'Brent Oil ( Last Day )'],
+  Risk: ['E Mini S&P 500', 'S&P 500 Consol', 'VIX', 'E Mini Nasdaq'],
+  'Rates & DXY': ['DXY', 'Fed Fund Rate', 'Yen', 'Euro', '2Y T-Bill', '5Y T-Bill', '10Y T-Bill', '10Y Ultra', '30Y T-Bill', '30Y Ultra'],
+  Indexes: ['E Mini S&P 500', 'S&P 500 Consol', 'Dow Jones', 'E Mini Russell', 'Micro E Mini S&P 500', 'Micro E Mini Nasdaq'],
+  Forex: ['Euro', 'British Pound', 'Yen', 'Australian Dollar', 'New Zealand Dollar', 'Canadian Dollar', 'Swiss Franc', 'Mexican Peso'],
+  Agriculture: ['Corn', 'Wheat', 'Soybeans', 'Lean Hogs', 'Live Cattle']
+};
 
 function fmtNum(v){return (v==null)?'—':Number(v).toLocaleString();}
 function fmtSigned(v){if(v==null)return '—';return (v>0?'+':'')+Number(v).toLocaleString();}
@@ -131,14 +128,12 @@ function fmtPct(v){return (v==null)?'—':(v*100).toFixed(1)+'%';}
 function fmtIdx(v){return (v==null)?'—':Number(v).toFixed(1);}
 function biasClass(s){if(s==null)return 'flat';if(s>20)return 'pos';if(s<-20)return 'neg';return 'flat';}
 function trendFor(h){if(!h||h.length<2)return {dir:'flat',text:'Flat'};const n=h[0].net,o=h[h.length-1].net;return n>=o?{dir:'up',text:'Bullish'}:{dir:'down',text:'Bearish'};}
-
 function rowOi(e){
   if(!e) return null;
   if(e.oi!=null && e.oi!=='' && !isNaN(Number(e.oi))) return Number(e.oi);
   if(e.netPctOI) return Math.round(Math.abs(e.net / e.netPctOI));
   return null;
 }
-
 function groupInsight(group){
   const members = (group.members||[]).filter(m=>m.composite_score!=null);
   if(!members.length) return 'Insufficient data.';
@@ -146,7 +141,7 @@ function groupInsight(group){
   const spread = Math.max(...scores)-Math.min(...scores);
   const pos = members.filter(m=>m.composite_score>5);
   const neg = members.filter(m=>m.composite_score<-5);
-  let parts = [];
+  const parts = [];
   if(pos.length && neg.length) parts.push('Split: ' + pos.map(m=>m.name).join(', ') + ' lean long, ' + neg.map(m=>m.name).join(', ') + ' lean short.');
   else if(pos.length===members.length && members.length>1) parts.push('All members lean long — directionally aligned.');
   else if(neg.length===members.length && members.length>1) parts.push('All members lean short — directionally aligned.');
@@ -156,113 +151,62 @@ function groupInsight(group){
   }
   return parts.length ? parts.join(' ') : 'No strong internal divergence.';
 }
-
 function renderDiv(title, div){
   if(!div || (div.dumb_pct_1yr==null && div.retail_pct_1yr==null)) return '';
-  const isRetail = title.includes('Retail');
+  const isRetail = title.indexOf('Retail') !== -1;
   const left = isRetail ? 'Retail' : 'Dumb (Speculators)';
-  const right = title.includes('vs Spec') ? 'Speculators' : (title.includes('vs Commercial') ? 'Commercials' : 'Smart (Commercials)');
+  const right = title.indexOf('vs Spec') !== -1 ? 'Speculators' : (title.indexOf('vs Commercial') !== -1 ? 'Commercials' : 'Smart (Commercials)');
   const lPct = isRetail ? div.retail_pct_1yr : div.dumb_pct_1yr;
-  const rPct = title.includes('vs Spec') ? div.spec_pct_1yr : (title.includes('vs Commercial') ? div.commercial_pct_1yr : div.smart_pct_1yr);
+  const rPct = title.indexOf('vs Spec') !== -1 ? div.spec_pct_1yr : (title.indexOf('vs Commercial') !== -1 ? div.commercial_pct_1yr : div.smart_pct_1yr);
   return '<div class="section-label">' + title + '</div><div class="divergence-block">'
     + '<div class="div-row"><span class="lbl">' + left + '</span><div class="div-track"><div class="div-fill dumb" style="width:' + ((lPct||0)*100) + '%"></div></div><span class="div-val">' + fmtPct(lPct) + '</span></div>'
     + '<div class="div-row"><span class="lbl">' + right + '</span><div class="div-track"><div class="div-fill smart" style="width:' + ((rPct||0)*100) + '%"></div></div><span class="div-val">' + fmtPct(rPct) + '</span></div>'
     + '<div class="div-gap">Score: ' + (div.score!=null?Number(div.score).toFixed(1):'—') + '</div>'
     + '<div class="div-label ' + (Math.abs(div.score||0)>25?'flag':'') + '">' + (div.label||'—') + '</div></div>';
 }
-
 function renderHistory(categories){
-  if(!categories || !categories[0] || !categories[0].history || !categories[0].history.length) return '';
-  const years = [...new Set(categories[0].history.map(h => h.date.slice(0,4)))].sort().reverse();
+  if(!categories || !categories.length || !categories[0].history || !categories[0].history.length) return '';
+  if(!selectedCategory || !categories.some(function(c){ return c.key === selectedCategory; })) {
+    const spec = categories.find(function(c){ return c.role === 'speculative'; });
+    selectedCategory = (spec || categories[0]).key;
+  }
+  const category = categories.find(function(c){ return c.key === selectedCategory; });
+  const years = [];
+  category.history.forEach(function(h){ const y = h.date.slice(0,4); if(years.indexOf(y) === -1) years.push(y); });
+  years.sort().reverse();
   if(!selectedYear || years.indexOf(selectedYear) === -1) selectedYear = years[0];
-  const dates = categories[0].history.map(h => h.date).filter(d => d.indexOf(selectedYear) === 0);
-
-  let groupHeads = '<th rowspan="2">Date</th>';
-  let subHeads = '';
-  categories.forEach(c => {
-    groupHeads += '<th class="grp" colspan="7">' + c.label + '</th>';
-    subHeads += '<th>Long</th><th>Short</th><th>Spread</th><th>Traders L/S</th><th>Net</th><th>% OI</th><th>W/W</th>';
-  });
-  groupHeads += '<th rowspan="2">Open Interest</th>';
-
-  const rows = dates.map(date => {
-    let cells = '<td>' + date + '</td>';
-    let oi = null;
-    categories.forEach(c => {
-      const hist = c.history || [];
-      const idx = hist.findIndex(x => x.date === date);
-      const e = idx >= 0 ? hist[idx] : {};
-      const prev = idx >= 0 ? hist[idx + 1] : null;
-      const ww = (e.net != null && prev && prev.net != null) ? e.net - prev.net : null;
-      if(oi == null) oi = rowOi(e);
-      const netCls = e.net > 0 ? 'pos' : e.net < 0 ? 'neg' : '';
-      const wwCls = ww > 0 ? 'pos' : ww < 0 ? 'neg' : '';
-      const traders = e.tradersLong != null ? e.tradersLong + '/' + (e.tradersShort || 0) : '—';
-      cells += '<td>' + fmtNum(e.long) + '</td><td>' + fmtNum(e.short) + '</td><td>' + fmtNum(e.spread) + '</td><td>' + traders + '</td>';
-      cells += '<td class="' + netCls + '">' + fmtNum(e.net) + '</td><td>' + fmtPct(e.netPctOI) + '</td><td class="' + wwCls + '">' + fmtSigned(ww) + '</td>';
-    });
-    cells += '<td>' + fmtNum(oi) + '</td>';
-    return '<tr>' + cells + '</tr>';
+  const rows = category.history.filter(function(h){ return h.date.indexOf(selectedYear) === 0; });
+  const showSpread = category.key !== 'producer_merchant' && category.key !== 'non_reportable';
+  const body = rows.map(function(e){
+    const netCls = e.net > 0 ? 'pos' : e.net < 0 ? 'neg' : '';
+    const traders = e.tradersLong != null ? e.tradersLong + '/' + (e.tradersShort || 0) : '—';
+    const spread = showSpread ? fmtNum(e.spread) : '—';
+    return '<tr><td>' + e.date + '</td><td class="' + netCls + '">' + fmtSigned(e.net) + '</td><td>' + fmtNum(e.long) + '</td><td>' + fmtNum(e.short) + '</td><td>' + spread + '</td><td>' + traders + '</td><td>' + fmtNum(rowOi(e)) + '</td></tr>';
   }).join('');
-
-  return '<div class="section-label">Historical Data by Year (' + years.length + ' years)</div>'
-    + '<div class="history-controls"><select onchange="selectedYear=this.value;renderContent();">'
-    + years.map(y => '<option value="' + y + '"' + (y===selectedYear?' selected':'') + '>' + y + '</option>').join('')
-    + '</select><button type="button" onclick="downloadHistory()">Download History</button></div>'
-    + '<div style="overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:6px;">'
-    + '<table class="history-table"><thead><tr>' + groupHeads + '</tr><tr>' + subHeads + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  const cats = categories.map(function(c){
+    return '<button type="button" class="pick-btn' + (c.key === category.key ? ' active' : '') + '" onclick="selectedCategory=\'' + c.key + '\';renderContent();">' + c.label + '</button>';
+  }).join('');
+  const yearsHtml = years.map(function(y){ return '<option value="' + y + '"' + (y === selectedYear ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+  return '<div class="section-label">Historical positions</div>'
+    + '<p class="history-note">One trader group at a time so Net, Long, Short, Spread, Traders and Open Interest stay readable. Open interest is the CFTC market total for that week, not a back-calculation from net.</p>'
+    + '<div class="history-controls"><div class="chip-row">' + cats + '</div><label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;">Year <select onchange="selectedYear=this.value;renderContent();">' + yearsHtml + '</select></label></div>'
+    + '<div style="overflow:auto;max-height:28rem;border:1px solid var(--line);border-radius:6px;"><table class="history-table"><thead><tr><th>Date</th><th>Net</th><th>Long</th><th>Short</th><th>Spread</th><th>Traders</th><th>Open interest</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+    + '<p class="history-foot">' + rows.length + ' reports in ' + selectedYear + '. Traders are long/short counts. Producer and retail rows have no spread field in the CFTC report.</p>';
 }
-
-function downloadHistory(){
-  const asset = DATA && DATA.assets.find(a => a.name === current);
-  if(!asset || !asset.categories || !asset.categories[0]) return;
-  const cats = asset.categories;
-  const dates = cats[0].history.map(h => h.date);
-  const head = ['Date'].concat([].concat.apply([], cats.map(c => ['Long','Short','Spread','Traders Long','Traders Short','Net','Net % OI','W/W'].map(col => c.label + ' ' + col))), ['Open Interest']);
-  const lines = [head.join(',')];
-  dates.forEach(date => {
-    const row = [date];
-    let oi = '';
-    cats.forEach(c => {
-      const hist = c.history || [];
-      const idx = hist.findIndex(x => x.date === date);
-      const e = idx >= 0 ? hist[idx] : {};
-      const prev = idx >= 0 ? hist[idx + 1] : null;
-      const ww = (e.net != null && prev && prev.net != null) ? e.net - prev.net : '';
-      if(oi === '' && rowOi(e) != null) oi = rowOi(e);
-      row.push(e.long == null ? '' : e.long, e.short == null ? '' : e.short, e.spread == null ? '' : e.spread, e.tradersLong == null ? '' : e.tradersLong, e.tradersShort == null ? '' : e.tradersShort, e.net == null ? '' : e.net, e.netPctOI == null ? '' : e.netPctOI, ww);
-    });
-    row.push(oi);
-    lines.push(row.join(','));
-  });
-  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = asset.name.replace(/[^\w]+/g, '_') + '_history.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
 function renderContent(){
   const el = document.getElementById('content');
   if(current==='Overall Analysis'){ renderOverall(el); return; }
-  const asset = DATA.assets.find(a=>a.name===current);
+  const asset = DATA.assets.find(function(a){ return a.name===current; });
   if(!asset) return;
   const mb = asset.market_bias||{}, pos=asset.positioning||{}, divs=asset.divergences||{};
   const gPos = Math.max(0,Math.min(100,((asset.composite_score+100)/200)*100));
   const scoreText = asset.composite_score==null ? '—' : (asset.composite_score>0?'+':'') + Number(asset.composite_score).toFixed(1);
-
-  el.innerHTML = ''
-    + '<div class="titlebar">' + asset.name + ' COT Data</div>'
-    + '<div class="top-grid"><div class="bias-box">'
+  el.innerHTML = '<div class="titlebar">' + asset.name + ' COT Data</div><div class="top-grid"><div class="bias-box">'
     + '<div class="bias-row"><span class="k">Market Bias:</span><span class="v bias-label ' + biasClass(asset.composite_score) + '">' + (mb.bias_label||'—') + '</span></div>'
     + '<div class="bias-row"><span class="k">Positioning:</span><span class="v">' + (mb.positioning_label||'—') + '</span></div>'
-    + '<div class="weeks">' + (mb.weeks||[]).map(w=>'<div><span>' + w.label + ' (' + w.date + '):</span> <span>' + fmtNum(w.value) + ' (' + fmtSigned(w.change) + ')</span></div>').join('') + '</div>'
-    + '<div class="note"><b>Historical:</b> ' + (mb.historical_note||'—') + '</div>'
-    + '<div class="note"><b>Overall:</b> ' + (mb.overall_note||'—') + '</div></div><div>'
-    + '<div class="section-label" style="margin-top:0;">Composite Score</div>'
-    + '<div class="composite-block"><div class="composite-num ' + biasClass(asset.composite_score) + '">' + scoreText + '</div>'
-    + '<div class="gauge"><div class="marker" style="left:' + gPos + '%"></div></div></div>'
+    + '<div class="weeks">' + (mb.weeks||[]).map(function(w){ return '<div><span>' + w.label + ' (' + w.date + '):</span> <span>' + fmtNum(w.value) + ' (' + fmtSigned(w.change) + ')</span></div>'; }).join('') + '</div>'
+    + '<div class="note"><b>Historical:</b> ' + (mb.historical_note||'—') + '</div><div class="note"><b>Overall:</b> ' + (mb.overall_note||'—') + '</div></div><div>'
+    + '<div class="section-label" style="margin-top:0;">Composite Score</div><div class="composite-block"><div class="composite-num ' + biasClass(asset.composite_score) + '">' + scoreText + '</div><div class="gauge"><div class="marker" style="left:' + gPos + '%"></div></div></div>'
     + '<div class="section-label">Positioning Windows</div><div class="windows">'
     + '<div class="window-card"><div class="window-title">1 Year</div><div class="window-pct">' + fmtPct(pos.pct_1yr) + '</div><div class="window-sub">COT Index ' + fmtIdx(pos.cot_index_1yr) + ' · ' + (pos.reading_1yr||'') + '</div></div>'
     + '<div class="window-card"><div class="window-title">3 Year</div><div class="window-pct">' + fmtPct(pos.pct_3yr) + '</div><div class="window-sub">COT Index ' + fmtIdx(pos.cot_index_3yr) + ' · ' + (pos.reading_3yr||'') + '</div></div>'
@@ -273,114 +217,105 @@ function renderContent(){
     + renderDiv('Retail vs Commercials', divs.retail_vs_commercial)
     + '<div class="section-label">Net Position History</div><div class="charts-grid" id="charts"></div>'
     + renderHistory(asset.categories);
-
-  charts.forEach(c=>c.destroy()); charts=[];
+  charts.forEach(function(c){ c.destroy(); }); charts=[];
   const chartsEl = document.getElementById('charts');
-  (asset.categories||[]).forEach(cat=>{
+  (asset.categories||[]).forEach(function(cat){
     const block = document.createElement('div');
     block.className = 'chart-block';
     const t = trendFor(cat.history);
     let riskBadge = '';
     if (cat.role === 'speculative' && asset.positioning && asset.positioning.pct_1yr != null) {
       const pct = asset.positioning.pct_1yr;
-      if (pct >= 0.8) riskBadge = '<div style="background:rgba(248,113,113,0.12);color:var(--short);font-family:var(--mono);font-size:11px;padding:6px 8px;border-radius:4px;margin:6px 0;text-align:center;">Risk: position near highs. Elevated bearish reversal risk.</div>';
-      else if (pct < 0.2) riskBadge = '<div style="background:rgba(94,200,216,0.12);color:var(--smart);font-family:var(--mono);font-size:11px;padding:6px 8px;border-radius:4px;margin:6px 0;text-align:center;">Risk: position near lows. Elevated bullish reversal risk.</div>';
+      if (pct >= 0.8) riskBadge = '<div style="background:rgba(248,113,113,0.12);color:var(--short);font-family:var(--mono);font-size:11px;padding:6px 8px;border-radius:4px;margin:6px 0;text-align:center;">Risk: position near highs.</div>';
+      else if (pct < 0.2) riskBadge = '<div style="background:rgba(94,200,216,0.12);color:var(--smart);font-family:var(--mono);font-size:11px;padding:6px 8px;border-radius:4px;margin:6px 0;text-align:center;">Risk: position near lows.</div>';
     }
     block.innerHTML = '<div class="chart-head"><span class="chart-title">' + cat.label + ' Net Positions</span><span class="trend ' + t.dir + '">' + t.text + '</span></div>' + riskBadge + '<canvas></canvas>';
     chartsEl.appendChild(block);
     const oneYearAgo = new Date();
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-    const hist = cat.history.filter(h => new Date(h.date) >= oneYearAgo).slice().reverse();
+    const hist = (cat.history||[]).filter(function(h){ return new Date(h.date) >= oneYearAgo; }).slice().reverse();
     const ctx = block.querySelector('canvas').getContext('2d');
     const color = cat.role==='speculative'?'#5EC8D8':cat.role==='commercial'?'#E8B04B':'#8B8FE8';
-    charts.push(new Chart(ctx,{type:'line',data:{labels:hist.map(h=>h.date),datasets:[{data:hist.map(h=>h.net),borderColor:color,pointRadius:0,borderWidth:1.7,tension:0.12}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7C8790',maxTicksLimit:7,font:{size:9}},grid:{color:'#1A2027'}},y:{ticks:{color:'#7C8790',callback:v=>Number(v).toLocaleString(),font:{size:9}},grid:{color:'#1A2027'}}}}}));
+    charts.push(new Chart(ctx,{type:'line',data:{labels:hist.map(function(h){return h.date;}),datasets:[{data:hist.map(function(h){return h.net;}),borderColor:color,pointRadius:0,borderWidth:1.7,tension:0.12}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7C8790',maxTicksLimit:7,font:{size:9}},grid:{color:'#1A2027'}},y:{ticks:{color:'#7C8790',callback:function(v){return Number(v).toLocaleString();},font:{size:9}},grid:{color:'#1A2027'}}}}}));
   });
 }
-
 function renderOverall(el){
-  charts.forEach(c => c.destroy());
+  charts.forEach(function(c){ c.destroy(); });
   charts = [];
-  if(!Array.isArray(DATA.groups)){
-    el.innerHTML = '<div class="bias-box">No groups data.</div>';
-    return;
-  }
+  if(!Array.isArray(DATA.groups)){ el.innerHTML = '<div class="bias-box">No groups data.</div>'; return; }
   el.innerHTML = '<div class="titlebar">Overall Analysis — Cross-Group Positioning</div><div id="group-cards" style="margin-top:12px;"></div>';
   const cards = document.getElementById('group-cards');
-  DATA.groups.forEach(g => {
+  DATA.groups.forEach(function(g){
     const gPos = g.avg_composite_score != null ? Math.max(0, Math.min(100, ((g.avg_composite_score + 100) / 200) * 100)) : 50;
     const card = document.createElement('div');
     card.className = 'group-card';
-    const avgText = g.avg_composite_score != null ? (g.avg_composite_score > 0 ? '+' : '') + g.avg_composite_score.toFixed(1) : '—';
+    const avgText = g.avg_composite_score != null ? (g.avg_composite_score > 0 ? '+' : '') + Number(g.avg_composite_score).toFixed(1) : '—';
     card.innerHTML = '<div class="group-head"><span class="group-title">' + g.label + '</span><div style="text-align:right"><div class="group-avg ' + biasClass(g.avg_composite_score) + '">' + avgText + '</div><div style="font-size:11px;color:var(--muted)">' + (g.avg_bias_label || '') + '</div></div></div><div class="gauge" style="margin:6px 0"><div class="marker" style="left:' + gPos + '%"></div></div><div class="members"></div><div class="group-insight">' + groupInsight(g) + '</div>';
     const mEl = card.querySelector('.members');
-    (g.members || []).forEach(m => {
+    (g.members || []).forEach(function(m){
       const row = document.createElement('div');
       row.className = 'member-row';
-      const pos = m.composite_score != null ? Math.max(0, Math.min(100, ((m.composite_score + 100) / 200) * 100)) : 50;
+      const p = m.composite_score != null ? Math.max(0, Math.min(100, ((m.composite_score + 100) / 200) * 100)) : 50;
       const label = m.classic_divergence || 'No Significant Divergence';
       const badgeKind = label.indexOf('Extreme') !== -1 ? 'extreme' : label.indexOf('Significant') !== -1 ? 'significant' : label.indexOf('Moderate') !== -1 ? 'moderate' : 'none';
-      const score = m.composite_score != null ? (m.composite_score > 0 ? '+' : '') + m.composite_score.toFixed(1) : '—';
-      row.innerHTML = '<span class="member-name">' + m.name + '</span><div class="member-track"><div class="member-fill ' + biasClass(m.composite_score) + '" style="left:' + Math.min(pos,50) + '%;width:' + Math.max(Math.abs(pos-50),0.6) + '%;"></div></div><span class="member-score ' + biasClass(m.composite_score) + '">' + score + '</span><span class="member-pos">' + (m.positioning_label || '') + '</span><span class="div-badge ' + badgeKind + '">' + label + '</span>';
-      row.onclick = () => { current = m.name; renderPicker(); renderContent(); window.scrollTo({top:0, behavior:'smooth'}); };
+      const score = m.composite_score != null ? (m.composite_score > 0 ? '+' : '') + Number(m.composite_score).toFixed(1) : '—';
+      row.innerHTML = '<span class="member-name">' + m.name + '</span><div class="member-track"><div class="member-fill ' + biasClass(m.composite_score) + '" style="left:' + Math.min(p,50) + '%;width:' + Math.max(Math.abs(p-50),0.6) + '%;"></div></div><span class="member-score ' + biasClass(m.composite_score) + '">' + score + '</span><span class="member-pos">' + (m.positioning_label || '') + '</span><span class="div-badge ' + badgeKind + '">' + label + '</span>';
+      row.onclick = function(){ current = m.name; selectedYear = null; selectedCategory = null; renderPicker(); renderContent(); window.scrollTo({top:0, behavior:'smooth'}); };
       mEl.appendChild(row);
     });
     cards.appendChild(card);
   });
 }
-
-function renderPicker(){
-  const el = document.getElementById('picker');
-  el.innerHTML = '';
-  const byName = {};
-  (DATA.assets || []).forEach(a => { byName[a.name] = a; });
-  const used = {};
-  function addButton(name){
-    const b = document.createElement('button');
-    b.className = 'pick-btn' + (name === current ? ' active' : '');
-    b.textContent = name;
-    b.onclick = () => { current = name; selectedYear = null; renderPicker(); renderContent(); window.scrollTo({top:0, behavior:'smooth'}); };
-    return b;
-  }
-  const top = document.createElement('div');
-  top.className = 'pick-row';
-  const overall = document.createElement('button');
-  overall.className = 'pick-btn' + (current === 'Overall Analysis' ? ' active' : '');
-  overall.textContent = 'Overall Analysis';
-  overall.onclick = () => { current = 'Overall Analysis'; renderPicker(); renderContent(); };
-  top.appendChild(overall);
-  el.appendChild(top);
-  NAV_GROUPS.forEach(pair => {
-    const label = pair[0], names = pair[1];
-    const present = names.filter(n => byName[n] && !used[n]);
-    if(!present.length) return;
-    const row = document.createElement('div');
-    row.className = 'pick-row';
-    const lab = document.createElement('span');
-    lab.className = 'pick-label';
-    lab.textContent = label;
-    row.appendChild(lab);
-    present.forEach(n => { used[n] = true; row.appendChild(addButton(n)); });
-    el.appendChild(row);
+function visibleAssets(){
+  const allow = filterGroup === 'All' ? null : (GROUPS[filterGroup] || []);
+  const q = filterQuery.trim().toLowerCase();
+  return (DATA.assets || []).filter(function(a){
+    if(allow && allow.indexOf(a.name) === -1) return false;
+    if(q && a.name.toLowerCase().indexOf(q) === -1) return false;
+    return true;
   });
-  const rest = (DATA.assets || []).filter(a => !used[a.name]);
-  if(rest.length){
-    const row = document.createElement('div');
-    row.className = 'pick-row';
-    const lab = document.createElement('span');
-    lab.className = 'pick-label';
-    lab.textContent = 'Other';
-    row.appendChild(lab);
-    rest.forEach(a => row.appendChild(addButton(a.name)));
-    el.appendChild(row);
-  }
 }
-
-fetch(DATA_URL).then(r=>r.json()).then(d=>{
+function chip(label, active, onClick){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pick-btn' + (active ? ' active' : '');
+  b.textContent = label;
+  b.onclick = onClick;
+  return b;
+}
+function renderPicker(){
+  const groups = document.getElementById('group-chips');
+  const assets = document.getElementById('asset-chips');
+  groups.innerHTML = '';
+  assets.innerHTML = '';
+  groups.appendChild(chip('All', filterGroup === 'All', function(){ filterGroup = 'All'; renderPicker(); }));
+  Object.keys(GROUPS).forEach(function(name){
+    groups.appendChild(chip(name, filterGroup === name, function(){ filterGroup = name; renderPicker(); }));
+  });
+  assets.appendChild(chip('Overall', current === 'Overall Analysis', function(){
+    current = 'Overall Analysis'; renderPicker(); renderContent(); window.scrollTo({top:0, behavior:'smooth'});
+  }));
+  const list = visibleAssets();
+  if(!list.length){
+    const empty = document.createElement('span');
+    empty.style.cssText = 'align-self:center;color:var(--muted);font-size:12px;';
+    empty.textContent = 'No markets match.';
+    assets.appendChild(empty);
+    return;
+  }
+  list.forEach(function(a){
+    assets.appendChild(chip(a.name, a.name === current, function(){
+      current = a.name; selectedYear = null; selectedCategory = null; renderPicker(); renderContent(); window.scrollTo({top:0, behavior:'smooth'});
+    }));
+  });
+}
+fetch(DATA_URL).then(function(r){ return r.json(); }).then(function(d){
   DATA = d;
   document.getElementById('asof').textContent = d.as_of_date;
   document.getElementById('generated').textContent = d.generated_at;
+  document.getElementById('market-filter').addEventListener('input', function(event){ filterQuery = event.target.value; renderPicker(); });
   renderPicker(); renderContent();
-}).catch(()=>{ document.getElementById('content').innerHTML='<div class="bias-box">Failed to load data.</div>'; });
+}).catch(function(){ document.getElementById('content').innerHTML='<div class="bias-box">Failed to load data.</div>'; });
 </script>
 </body>
 </html>
